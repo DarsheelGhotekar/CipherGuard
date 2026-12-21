@@ -1,0 +1,72 @@
+"""Local Flask application. No accounts, persistent uploads or download IDs."""
+import tempfile
+from flask import Flask, render_template, request, send_file, jsonify
+from werkzeug.utils import secure_filename
+from werkzeug.exceptions import RequestEntityTooLarge
+from encryption import encrypt_file, LIMIT
+from decryption import decrypt_file
+
+app = Flask(__name__)
+app.config.update(MAX_CONTENT_LENGTH=LIMIT + 2 * 1024 * 1024)
+
+@app.after_request
+def security_headers(response):
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Content-Security-Policy'] = "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    return response
+
+@app.errorhandler(RequestEntityTooLarge)
+def too_large(error):
+    return jsonify(error='Upload exceeds the allowed size.'), 413
+
+@app.get('/')
+def home():
+    return render_template('index.html')
+
+@app.get('/about')
+def about():
+    return render_template('about.html')
+
+@app.route('/encrypt', methods=['GET', 'POST'])
+@app.route('/decrypt', methods=['GET', 'POST'])
+def process():
+    encrypting = request.path == '/encrypt'
+    if request.method == 'GET':
+        return render_template('encrypt.html' if encrypting else 'decrypt.html')
+    # Reject cross-origin browser submissions to this local service.
+    if request.headers.get('Sec-Fetch-Site') == 'cross-site':
+        return jsonify(error='Cross-site request rejected.'), 403
+    upload = request.files.get('file')
+    password = request.form.get('password', '')
+    if not upload or not upload.filename:
+        return jsonify(error='Select a file.'), 400
+    if not password or len(password) > 1024:
+        return jsonify(error='Enter a valid password.'), 400
+    if encrypting and (len(password) < 12 or password != request.form.get('confirm')):
+        return jsonify(error='Use at least 12 characters and matching passwords.'), 400
+    if not encrypting and not upload.filename.lower().endswith('.enc'):
+        return jsonify(error='Select a .enc file.'), 400
+    output = tempfile.TemporaryFile()
+    try:
+        if encrypting:
+            name = secure_filename(upload.filename) or 'file'
+            encrypt_file(upload.stream, output, password, name)
+            name += '.enc'
+        else:
+            name = secure_filename(decrypt_file(upload.stream, output, password)) or 'decrypted-file'
+        response = send_file(output, as_attachment=True, download_name=name,
+                             mimetype='application/octet-stream', conditional=False)
+        # Werkzeug's file wrapper closes the temporary stream after transmission.
+        return response
+    except ValueError as exc:
+        output.close()
+        return jsonify(error=str(exc)), 400
+    except Exception:
+        output.close()
+        app.logger.error('File processing failed.')
+        return jsonify(error='File processing failed. Please try again.'), 500
+
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=5000, debug=False)

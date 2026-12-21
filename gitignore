@@ -1,0 +1,29 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local settings and private keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/instance/
+
+# CipherGuard uploads, downloads and project archive
+/uploads/
+*.enc
+/CipherGuard.zip
+
+# Logs, temporary files and editor settings
+*.log
+*.tmp
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

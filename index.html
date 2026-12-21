@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X226l0pZPXd4YffVjuTk3EPrdln40MrgHdF066FNY9w='; style-src 'sha256-oYmtYjY720X1IdDTpN8YvN+Ecv6u9kYIGTycngIyslY='; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>CipherGuard | Browser edition</title>
+<style>:root{color-scheme:dark;--bg:#090d19;--panel:#121a2c;--text:#e9efff;--muted:#aab8d1;--blue:#65baff;--purple:#a78bfa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#22204a 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif;min-height:100vh}header{border-bottom:1px solid #29344c;background:#0b1020}nav,main,footer{max-width:1150px;margin:auto;padding:24px}nav{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}.brand{font-size:24px;font-weight:800}.brand span,h1 span{color:var(--blue)}a{color:inherit;text-decoration:none}.navlinks{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}a:hover{color:var(--blue)}main{min-height:75vh}.hero{padding:75px 0 55px;max-width:780px}h1{font-size:clamp(38px,7vw,76px);line-height:1.1;letter-spacing:-.045em;margin:16px 0 24px}h2{font-size:21px}p{color:var(--muted)}.eyebrow,.badge{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--blue)}.badge{display:inline-block;border:1px solid #365b7c;border-radius:30px;padding:7px 13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:24px 0}.card{background:linear-gradient(145deg,#172139,var(--panel));border:1px solid #303d58;border-radius:18px;padding:26px;box-shadow:0 12px 30px #0003}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}button,.button{display:inline-block;background:linear-gradient(110deg,#2669c7,#6845c6);border:1px solid #7887ee;color:white;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}button:hover,.button:hover{filter:brightness(1.2);transform:translateY(-2px);color:white}button:disabled{opacity:.5;cursor:wait}.secondary{background:#19243a;border-color:#425372}.formwrap{max-width:690px;margin:25px auto}.formwrap h1{font-size:48px}label{display:block;font-weight:650;margin:14px 0 8px}input{width:100%;padding:12px;border:1px solid #43516c;border-radius:9px;background:#0b1323;color:var(--text);font:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.drop{border:2px dashed #526a96;border-radius:12px;padding:24px;text-align:center;cursor:pointer}.drop span{display:block;color:var(--muted);font-size:13px;margin:8px}.drop.active{border-color:var(--blue);background:#20334e}.password-row{display:flex;gap:8px}.hint,#file-info{font-size:13px;overflow-wrap:anywhere}#status.error{color:#ff9da8}#status.success{color:#79e7bd}[hidden]{display:none!important}footer{border-top:1px solid #29344c;color:var(--muted);font-size:13px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:550px){nav,main,footer{padding:16px}.hero{padding:35px 0}.card{padding:18px}.navlinks{gap:12px}}
+
+.navlinks a[aria-current]{color:#83caff}
+.hero{padding:52px 0 26px}
+.hero p:not(.eyebrow){max-width:650px;font-size:18px}
+#security,#about{padding-top:30px}
+#security h1,#about h1{font-size:clamp(34px,5vw,54px)}
+#status:empty{margin:0}
+#status{overflow-wrap:anywhere}
+.password-row input{min-width:0}
+input[type=file]{font-size:14px}
+button:focus-visible,.drop:focus-within{outline:2px solid #83caff}
+@media(max-width:550px){.formwrap h1{font-size:38px}.drop{padding:12px}.badge{letter-spacing:.04em;font-size:10px}.actions>*{flex:auto;text-align:center}}
+footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.credit{display:inline-block;padding:6px 13px;border:1px solid #455284;border-radius:24px;background:#151f38;color:#c1cee7}
+.credit strong{color:#87ceff}
+</style>
+</head><body>
+<header>
+<nav>
+<a class="brand" href="#home">◈ Cipher<span>Guard</span>
+</a>
+<div class="navlinks">
+<a href="#home">Home</a>
+<a href="#encrypt">Encrypt File</a>
+<a href="#decrypt">Decrypt File</a>
+<a href="#about">About Project</a>
+<a href="#security">Security Information</a>
+</div>
+</nav>
+</header>
+<main>
+<noscript>Enable JavaScript to use this local demo.</noscript>
+<div id="home">
+<section class="hero">
+<span class="badge">● AES-256-GCM / AUTHENTICATED ENCRYPTION</span>
+<p class="eyebrow">PERSONAL FILE SECURITY</p>
+<h1>Protect your files.<br>
+<span>Keep control.</span>
+</h1>
+<p>Encrypt and decrypt your files with password-based authenticated encryption. Your file and password stay in this browser. Try the demo with a sample file and a unique test passphrase.</p>
+<div class="actions">
+<a class="button" href="#encrypt">Encrypt a file →</a>
+<a class="button secondary" href="#decrypt">Decrypt a file →</a>
+</div>
+</section>
+<section class="grid">
+<article class="card">
+<span class="eyebrow">01 / SELECT</span>
+<h2>Choose a file</h2>
+<p>PDF, images, archives, documents and more. Up to 100 MiB.</p>
+</article>
+<article class="card">
+<span class="eyebrow">02 / PROTECT</span>
+<h2>Set a password</h2>
+<p>PBKDF2 derives a unique key with a random salt.</p>
+</article>
+<article class="card">
+<span class="eyebrow">03 / DOWNLOAD</span>
+<h2>Save your result</h2>
+<p>Download an encrypted file or recover the original with its password.</p>
+</article>
+</section>
+</div>
+<div id="operation" hidden>
+<section class="formwrap">
+<p class="eyebrow">SECURE FILE OPERATIONS</p>
+<h1 id="heading">Encrypt file</h1>
+<p>
+<span id="intro">
+</span>
+</p>
+<form class="card" id="file-form" autocomplete="off">
+<label class="drop" id="drop">
+<strong>Drop your file here</strong>
+<span>or click to browse · 100 MiB maximum original file</span>
+<input required type="file" id="file" >
+</label>
+<p id="file-info" aria-live="polite">No file selected</p>
+<label for="password">Password</label>
+<div class="password-row">
+<input id="password" type="password" required maxlength="1024" minlength="12" autocomplete="off">
+<button type="button" class="secondary" id="toggle">Show</button>
+</div>
+<div id="repeat">
+<label for="confirm">Confirm password</label>
+<input id="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="off">
+<p class="hint">Use a unique passphrase of at least 12 characters. Lost passwords cannot be recovered.</p>
+</div>
+<div class="actions">
+<button type="submit" id="submit">Encrypt file</button>
+<button type="reset" class="secondary">Clear</button>
+</div>
+<p id="status" role="status" aria-live="polite">
+</p>
+<a id="download" class="button" hidden>Download result</a>
+</form>
+</section>
+</div>
+<section id="about" hidden>
+<p class="eyebrow">ABOUT THE PROJECT</p>
+<h1>How CipherGuard works</h1>
+<p>This browser edition uses the Web Crypto API. It reads one file at a time and creates a new download. The original stays unchanged.</p>
+<div class="grid">
+<article class="card">
+<h2>Encrypt</h2>
+<p>Choose a small sample file and enter a new test passphrase twice. Save the resulting .enc file.</p>
+</article>
+<article class="card">
+<h2>Decrypt</h2>
+<p>Select that .enc file and enter the same passphrase. Save the restored file separately and compare it with the original.</p>
+</article>
+<article class="card">
+<h2>Try both editions</h2>
+<p>This demo uses the CG01 format from the Python project. Other apps may use a different format for .enc files.</p>
+</article>
+</div>
+<a class="button" href="#encrypt">Try encryption →</a>
+</section>
+<section id="security" hidden>
+<p class="eyebrow">SECURITY INFORMATION</p>
+<h1>What stays private?</h1>
+<p>This demo has no upload endpoint, analytics or external scripts. File processing happens in your browser. Use sample data and a unique demo password. Avoid sensitive documents and account passwords.</p>
+<div class="grid">
+<article class="card">
+<h2>Key generation</h2>
+<p>PBKDF2 uses SHA-256, 600,000 iterations and a random 16-byte salt to derive a 256-bit key.</p>
+</article>
+<article class="card">
+<h2>Integrity checks</h2>
+<p>AES-GCM uses a fresh 12-byte nonce and a 16-byte tag. Decryption must pass verification before a download appears.</p>
+</article>
+<article class="card">
+<h2>Limits</h2>
+<p>The outer filename and approximate file size remain visible. Files are held in memory, up to 100 MiB. Smaller files work best on phones.</p>
+</article>
+</div>
+<p>Lost passwords cannot be recovered. Keep your originals. Only open restored files from sources you trust. This educational demo has not undergone a security audit.</p>
+</section>
+</main>
+<footer>CipherGuard · Browser edition · AES-256-GCM<span class="credit">Developed by <strong>Darsheel Ghotekar</strong></span></footer>
+<script>'use strict';
+const el = id => document.getElementById(id);
+const form = el('file-form'), file = el('file'), pass = el('password'), repeat = el('confirm');
+let encrypting, url, version = 0;
+const limit = 100 * 1024 ** 2;
+const encoder = new TextEncoder();
+const magic = encoder.encode('CG01');
+function check(value, message = 'Invalid or damaged CipherGuard file.') {
+  if (!value) throw new Error(message);
+}
+function safeName(name) {
+  return name.replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, '_').replace(/^[. ]+|[. ]+$/g, '') || 'file';
+}
+// CG01 authenticates a 32-byte header and encrypts a length-prefixed filename plus content.
+async function transform(f, password, encode) {
+  check(window.crypto?.subtle, 'Use an HTTPS browser with Web Crypto support.');
+  check(f && f.size, 'Choose a non-empty file.');
+  check(f.size <= limit + (encode ? 0 : 1074), 'Original files must be 100 MiB or smaller.');
+  check(encode || /\.enc$/i.test(f.name), 'Select a .enc file.');
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const header = encode ? new Uint8Array(32) : bytes.slice(0,32);
+  if (encode) {
+    header.set(magic);
+    crypto.getRandomValues(header.subarray(4));
+  } else check(bytes.length >= 52 && magic.every((n,i) => header[i] === n));
+  const action = encode ? 'encrypt' : 'decrypt';
+  const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({
+    name:'PBKDF2', salt:header.slice(4,20), iterations:600000, hash:'SHA-256'
+  }, material, {name:'AES-GCM', length:256}, false, [action]);
+  const params = {name:'AES-GCM', iv:header.slice(20), additionalData:header, tagLength:128};
+  if (encode) {
+    const name = encoder.encode(safeName(f.name));
+    check(name.length <= 1024, 'Please shorten the filename.');
+    const data = new Uint8Array(2 + name.length + bytes.length);
+    new DataView(data.buffer).setUint16(0, name.length);
+    data.set(name,2);
+    data.set(bytes,2 + name.length);
+    const encrypted = await crypto.subtle.encrypt(params,key,data);
+    return [new Blob([header,encrypted]), safeName(f.name) + '.enc'];
+  }
+  let data;
+  try {
+    data = new Uint8Array(await crypto.subtle.decrypt(params,key,bytes.subarray(32)));
+  } catch {
+    throw new Error('Incorrect password or modified file.');
+  }
+  const n = new DataView(data.buffer).getUint16(0);
+  check(n > 0 && n <= 1024 && data.length > n+2 && data.length-n-2 <= limit);
+  const name = new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(2,n+2));
+  return [new Blob([data.subarray(n+2)]), safeName(name)];
+}
+function message(text,kind='') {
+  el('status').textContent = text;
+  el('status').className = kind;
+}
+function clearResult() {
+  version++;
+  if (url) URL.revokeObjectURL(url);
+  url = null;
+  el('download').hidden = true;
+  el('download').removeAttribute('href');
+  message('');
+}
+function lock(state) {
+  for (const c of form.elements) c.disabled = state;
+  repeat.disabled = state || !encrypting;
+}
+function reveal(show) {
+  pass.type = repeat.type = show ? 'text' : 'password';
+  el('toggle').textContent = show ? 'Hide' : 'Show';
+}
+form.onreset = () => {
+  clearResult();
+  lock(false);
+  reveal(false);
+  el('file-info').textContent = 'No file selected';
+};
+function navigate() {
+  const page = ['encrypt','decrypt','about','security'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  encrypting = page === 'encrypt';
+  form.reset();
+  for (const id of ['home','about','security','operation']) el(id).hidden = id !== (encrypting || page === 'decrypt' ? 'operation' : page);
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#'+page) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  el('heading').textContent = el('submit').textContent = encrypting ? 'Encrypt file' : 'Decrypt file';
+  el('intro').textContent = encrypting ? 'Use a sample file and a unique test passphrase. Processing stays in this browser.' : 'Choose a CipherGuard .enc file and enter its original password.';
+  el('repeat').hidden = !encrypting;
+  pass.minLength = encrypting ? 12 : 1;
+  file.accept = encrypting ? '' : '.enc';
+  window.scrollTo(0,0);
+}
+window.onhashchange = navigate;
+window.onpagehide = () => form.reset();
+el('toggle').onclick = () => reveal(pass.type === 'password');
+file.onchange = () => {
+  clearResult();
+  const f = file.files[0];
+  el('file-info').textContent = f ? f.name + ' · ' + f.size.toLocaleString() + ' bytes' : 'No file selected';
+};
+for (const event of ['dragover','drop']) window.addEventListener(event,e => e.preventDefault());
+const drop = el('drop');
+drop.ondragover = () => drop.classList.add('active');
+drop.ondragleave = () => drop.classList.remove('active');
+drop.ondrop = e => {
+  e.preventDefault();
+  drop.classList.remove('active');
+  if (file.disabled) return;
+  if (e.dataTransfer.files.length !== 1) { form.reset(); message('Choose one file at a time.','error'); return; }
+  file.files = e.dataTransfer.files;
+  file.onchange();
+};
+form.oninput = clearResult;
+form.onsubmit = async e => {
+  e.preventDefault();
+  clearResult();
+  const task = version;
+  lock(true);
+  try {
+    check(!encrypting || [...pass.value].length >= 12,'Use at least 12 characters.');
+    check(!encrypting || repeat.value === pass.value,'Passwords do not match.');
+    message(encrypting ? 'Encrypting…' : 'Checking integrity and decrypting…');
+    const [blob,name] = await transform(file.files[0],pass.value,encrypting);
+    if (task !== version) return;
+    url = URL.createObjectURL(blob);
+    const link = el('download');
+    link.href = url;
+    link.download = name;
+    link.textContent = encrypting ? 'Download encrypted file' : 'Download decrypted file';
+    link.hidden = false;
+    pass.value = repeat.value = '';
+    reveal(false);
+    message('Ready to download · '+name,'success');
+  } catch (error) {
+    if (task === version) message(error.message,'error');
+  } finally {
+    if (task === version) lock(false);
+  }
+};
+navigate();
+</script>
+</body></html>

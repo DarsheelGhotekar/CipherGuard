@@ -2,12 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LfnAcdS4h7Bh2GNxnte2FVGQLK8qq57K9sQz1qZtPC8='; style-src 'sha256-gG4l0QbArFT8l/IGeHP1vEIHO3s03aXmYxBwnwdI7Sc='; img-src 'self'; worker-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h4PNAD7l0D2vizm/Z2cUTUK6tH5GenW7gtgyIovFB08='; style-src 'sha256-EEY/DxseJJkZmv7p9K/VgGsXgMdV1FQIb9IUZ8nwbV4='; img-src 'self'; worker-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="64x64" href="./cipherguard-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./cipherguard-180.png">
 <title>CipherGuard | Encrypt and decrypt files in your browser</title>
-<style>:root{color-scheme:dark;--bg:#090d19;--panel:#121a2c;--text:#e9efff;--muted:#aab8d1;--blue:#65baff;--purple:#a78bfa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#22204a 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif;min-height:100vh}header{border-bottom:1px solid #29344c;background:#0b1020}nav,main,footer{max-width:1150px;margin:auto;padding:24px}nav{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}.brand{font-size:24px;font-weight:800}.brand span,h1 span{color:var(--blue)}a{color:inherit;text-decoration:none}.navlinks{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}a:hover{color:var(--blue)}main{min-height:75vh}.hero{padding:75px 0 55px;max-width:780px}h1{font-size:clamp(38px,7vw,76px);line-height:1.1;letter-spacing:-.045em;margin:16px 0 24px}h2{font-size:21px}p{color:var(--muted)}.eyebrow,.badge{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--blue)}.badge{display:inline-block;border:1px solid #365b7c;border-radius:30px;padding:7px 13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:24px 0}.card{background:linear-gradient(145deg,#172139,var(--panel));border:1px solid #303d58;border-radius:18px;padding:26px;box-shadow:0 12px 30px #0003}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}button,.button{display:inline-block;background:linear-gradient(110deg,#2669c7,#6845c6);border:1px solid #7887ee;color:white;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}button:hover,.button:hover{filter:brightness(1.2);transform:translateY(-2px);color:white}button:disabled{opacity:.5;cursor:wait}.secondary{background:#19243a;border-color:#425372}.formwrap{max-width:690px;margin:25px auto}.formwrap h1{font-size:48px}label{display:block;font-weight:650;margin:14px 0 8px}input{width:100%;padding:12px;border:1px solid #43516c;border-radius:9px;background:#0b1323;color:var(--text);font:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.drop{border:2px dashed #526a96;border-radius:12px;padding:24px;text-align:center;cursor:pointer}.drop span{display:block;color:var(--muted);font-size:13px;margin:8px}.drop.active{border-color:var(--blue);background:#20334e}.password-row{display:flex;gap:8px}.hint,#file-info{font-size:13px;overflow-wrap:anywhere}#status.error{color:#ff9da8}#status.success{color:#79e7bd}[hidden]{display:none!important}footer{border-top:1px solid #29344c;color:var(--muted);font-size:13px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:550px){nav,main,footer{padding:16px}.hero{padding:35px 0}.card{padding:18px}.navlinks{gap:12px}}
+<style>input[type="checkbox"]{width:auto;vertical-align:middle;margin-right:8px}
+:root{color-scheme:dark;--bg:#090d19;--panel:#121a2c;--text:#e9efff;--muted:#aab8d1;--blue:#65baff;--purple:#a78bfa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#22204a 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif;min-height:100vh}header{border-bottom:1px solid #29344c;background:#0b1020}nav,main,footer{max-width:1150px;margin:auto;padding:24px}nav{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}.brand{font-size:24px;font-weight:800}.brand span,h1 span{color:var(--blue)}a{color:inherit;text-decoration:none}.navlinks{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}a:hover{color:var(--blue)}main{min-height:75vh}.hero{padding:75px 0 55px;max-width:780px}h1{font-size:clamp(38px,7vw,76px);line-height:1.1;letter-spacing:-.045em;margin:16px 0 24px}h2{font-size:21px}p{color:var(--muted)}.eyebrow,.badge{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--blue)}.badge{display:inline-block;border:1px solid #365b7c;border-radius:30px;padding:7px 13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:24px 0}.card{background:linear-gradient(145deg,#172139,var(--panel));border:1px solid #303d58;border-radius:18px;padding:26px;box-shadow:0 12px 30px #0003}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}button,.button{display:inline-block;background:linear-gradient(110deg,#2669c7,#6845c6);border:1px solid #7887ee;color:white;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}button:hover,.button:hover{filter:brightness(1.2);transform:translateY(-2px);color:white}button:disabled{opacity:.5;cursor:wait}.secondary{background:#19243a;border-color:#425372}.formwrap{max-width:690px;margin:25px auto}.formwrap h1{font-size:48px}label{display:block;font-weight:650;margin:14px 0 8px}input{width:100%;padding:12px;border:1px solid #43516c;border-radius:9px;background:#0b1323;color:var(--text);font:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.drop{border:2px dashed #526a96;border-radius:12px;padding:24px;text-align:center;cursor:pointer}.drop span{display:block;color:var(--muted);font-size:13px;margin:8px}.drop.active{border-color:var(--blue);background:#20334e}.password-row{display:flex;gap:8px}.hint,#file-info{font-size:13px;overflow-wrap:anywhere}#status.error{color:#ff9da8}#status.success{color:#79e7bd}[hidden]{display:none!important}footer{border-top:1px solid #29344c;color:var(--muted);font-size:13px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:550px){nav,main,footer{padding:16px}.hero{padding:35px 0}.card{padding:18px}.navlinks{gap:12px}}
 
 .navlinks a[aria-current]{color:#83caff}
 .hero{padding:52px 0 26px}
@@ -112,6 +113,7 @@ pre{overflow:auto;max-height:24rem;background:#080f20;color:#ceddf6;padding:16px
 <label for="confirm">Confirm password</label>
 <input id="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="off">
 <p class="hint">Use at least 12 characters and a rating of Fair or higher. Try several unrelated words. Keep a backup and remember your password. There is no reset.</p>
+<label><input type="checkbox" id="privateName"> Hide the original name on the encrypted download</label>
 </div>
 <div class="actions">
 <button type="submit" id="submit">Encrypt file</button>
@@ -159,7 +161,7 @@ pre{overflow:auto;max-height:24rem;background:#080f20;color:#ceddf6;padding:16px
 </article>
 <article class="card">
 <h2>Limits</h2>
-<p>The outer filename and approximate file size remain visible. Files are held in memory, up to 100 MiB. Smaller files work best on phones.</p>
+<p>The encrypted download normally shows the original name. Select Hide the original name to use protected.enc instead. Approximate size remains visible. Files are held in memory, up to 100 MiB. Smaller files work best on phones.</p>
 </article>
 </div>
 <details><summary>Verify what runs in this browser</summary>
@@ -182,7 +184,8 @@ function processFile() {
     if (!value) throw new Error(message);
   }
   function safeName(name) {
-    return name.replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, '_').replace(/^[. ]+|[. ]+$/g, '') || 'file';
+    const clean = name.replace(/[\\/:*?"<>|\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, '_').replace(/^[. ]+|[. ]+$/g, '') || 'file';
+    return /^(?:CON|PRN|AUX|NUL|(?:COM|LPT)[0-9¹²³]) *(?:\.|$)/i.test(clean) ? '_' + clean : clean;
   }
   // CG01 authenticates a 32-byte header and encrypts a length-prefixed filename plus content.
   async function transform(f, password, encode) {
@@ -209,7 +212,13 @@ function processFile() {
       crypto.getRandomValues(header.subarray(20,32)); // IV
     } else check(bytes.length >= 52 && magic.every((n,i) => header[i] === n));
     const action = encode ? 'encrypt' : 'decrypt';
-    const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const secret = encoder.encode(password);
+    let material;
+    try {
+      material = await crypto.subtle.importKey('raw',secret,'PBKDF2',false,['deriveKey']);
+    } finally {
+      secret.fill(0);
+    }
     const key = await crypto.subtle.deriveKey({
       name:'PBKDF2', salt:header.slice(4,20), iterations:600000, hash:'SHA-256'
     }, material, {name:'AES-GCM', length:256}, false, [action]);
@@ -217,6 +226,7 @@ function processFile() {
     if (encode) {
       self.postMessage({phase:'Encrypting your file…'});
       const encrypted = await crypto.subtle.encrypt(params,key,bytes);
+      bytes.fill(0);
       return [new Blob([header,encrypted]), safeName(f.name) + '.enc'];
     }
     self.postMessage({phase:'Decrypting and checking integrity…'});
@@ -229,7 +239,9 @@ function processFile() {
     const n = new DataView(data.buffer).getUint16(0);
     check(n > 0 && n <= 1024 && data.length > n+2 && data.length-n-2 <= limit);
     const restoredName = new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(2,n+2));
-    return [new Blob([data.subarray(n+2)]), safeName(restoredName)];
+    const restored = new Blob([data.subarray(n+2)]);
+    data.fill(0);
+    return [restored, safeName(restoredName)];
   }
   
   self.onmessage = async ({data}) => {
@@ -243,7 +255,7 @@ function processFile() {
 }
 // A separate, short-lived worker handles each file. Its code is inside this hashed script.
 const workerCode = '(' + processFile.toString() + ')();';
-let active,workerURL;
+let active,workerURL,expiry;
 const bar = el('bar');
 function stopWorker() {
   if (active) active.terminate();
@@ -267,6 +279,7 @@ function message(text,kind='') {
   el('status').className = kind;
 }
 function clearResult() {
+  clearTimeout(expiry);
   version++;
   stopWorker();
   bar.hidden=true;
@@ -312,6 +325,7 @@ function navigate() {
   window.scrollTo(0,0);
 }
 window.onhashchange = navigate;
+document.addEventListener('visibilitychange', () => { if (document.hidden) reveal(false); });
 window.onpagehide = () => form.reset();
 el('toggle').onclick = () => reveal(pass.type === 'password');
 file.onchange = () => {
@@ -378,15 +392,18 @@ form.onsubmit = e => {
       const link=el('download');
       url=URL.createObjectURL(data.blob);
       link.href=url;
-      link.download=data.name;
+      link.download=encrypting && el('privateName').checked ? 'protected.enc' : data.name;
       link.textContent=encrypting?'Download encrypted file':'Download decrypted file';
       link.hidden=false;
       pass.value=repeat.value='';
       strength();
       bar.value=100;
-      message('Ready to download · '+data.name,'success');
+      message('Ready to download · '+link.download+' · Link expires in 10 minutes.','success');
+      expiry=setTimeout(() => { form.reset(); message('Link expired. Select your file again.'); },600000);
     };
     active.postMessage({file:file.files[0],password:pass.value,encode:encrypting});
+    pass.value=repeat.value='';
+    strength();
   } catch {
     finish('Cannot start the background worker. Use a current browser and reopen the page.');
   }

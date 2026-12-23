@@ -3,4 +3,5 @@ footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:w
 .credit{display:inline-block;padding:6px 13px;border:1px solid #455284;border-radius:24px;background:#151f38;color:#c1cee7}
 .credit strong{color:#87ceff}
 .brand{display:inline-flex;align-items:center;white-space:nowrap}
+input[type="checkbox"]{width:auto;vertical-align:middle;margin-right:8px}
 .brand img{display:block;margin-right:9px}

@@ -1,5 +1,6 @@
 """Local Flask application. No accounts, persistent uploads or download IDs."""
 import re
+from threading import BoundedSemaphore
 import tempfile
 from flask import Flask, render_template, request, send_file, jsonify
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -7,7 +8,14 @@ from encryption import encrypt_file, LIMIT
 from decryption import decrypt_file
 
 app = Flask(__name__)
-app.config.update(MAX_CONTENT_LENGTH=LIMIT + 2 * 1024 * 1024)
+app.config.update(
+    TRUSTED_HOSTS=['localhost', '127.0.0.1'],
+    MAX_CONTENT_LENGTH=LIMIT + 2 * 1024 * 1024,
+    MAX_FORM_MEMORY_SIZE=256 * 1024,
+    MAX_FORM_PARTS=4,
+)
+# Bound concurrent parsing and key derivation in the local process.
+jobs = BoundedSemaphore(2)
 
 
 def download_name(name):
@@ -30,6 +38,10 @@ def weak_password(value):
 
 @app.after_request
 def security_headers(response):
+    response.headers['Referrer-Policy'] = 'same-origin'
+    response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
+    response.headers['Cross-Origin-Opener-Policy'] = 'same-origin'
+    response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
     response.headers['Cache-Control'] = 'no-store'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
@@ -55,8 +67,24 @@ def process():
     if request.method == 'GET':
         return render_template('encrypt.html' if encrypting else 'decrypt.html')
     # Reject cross-origin browser submissions to this local service.
-    if request.headers.get('Sec-Fetch-Site') == 'cross-site':
+    if (request.headers.get('Origin') != request.host_url.rstrip('/')
+            or request.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin'):
         return jsonify(error='Cross-site request rejected.'), 403
+    if request.mimetype != 'multipart/form-data':
+        return jsonify(error='Use the file upload form.'), 415
+    if not jobs.acquire(blocking=False):
+        return jsonify(error='Busy processing files. Try again shortly.'), 429
+    try:
+        return handle_upload(encrypting)
+    finally:
+        jobs.release()
+
+
+def handle_upload(encrypting):
+    if (list(request.files) != ['file'] or len(request.files.getlist('file')) != 1
+            or set(request.form) - {'password', 'confirm', 'private_name'}
+            or any(len(request.form.getlist(k)) != 1 for k in request.form)):
+        return jsonify(error='Use one file and one value per field.'), 400
     upload = request.files.get('file')
     password = request.form.get('password', '')
     if not upload or not upload.filename:
@@ -74,13 +102,16 @@ def process():
         if encrypting:
             name = download_name(upload.filename)
             encrypt_file(upload.stream, output, password, name)
-            name += '.enc'
+            name = 'protected.enc' if request.form.get('private_name') else name + '.enc'
         else:
             name = download_name(decrypt_file(upload.stream, output, password))
         response = send_file(output, as_attachment=True, download_name=name,
                              mimetype='application/octet-stream', conditional=False)
         # Werkzeug's file wrapper closes the temporary stream after transmission.
         return response
+    except UnicodeError:
+        output.close()
+        return jsonify(error='Invalid filename encoding.'), 400
     except ValueError as exc:
         output.close()
         return jsonify(error=str(exc)), 400

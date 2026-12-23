@@ -15,7 +15,7 @@ Encrypt a file with a passphrase and recover its contents with the same passphra
 
 1. Select **Encrypt File** and choose or drop one non-empty file up to 100 MiB.
 2. Enter a unique passphrase twice. Use at least 12 characters. The browser requires a rating of Fair or higher. The meter is an estimate. Both editions reject weak patterns such as `aaaaaaaaaaaa` for new files.
-3. Download the encrypted copy. For example, `मेरी फ़ाइल.txt` becomes `मेरी फ़ाइल.txt.enc`. The outer filename and approximate size remain visible.
+3. Download the encrypted copy. For example, `मेरी फ़ाइल.txt` becomes `मेरी फ़ाइल.txt.enc`. Select **Hide the original name** before encryption to save as `protected.enc` instead. The original name is inside the encrypted payload. Approximate size remains visible.
 4. Select **Decrypt File**, choose the encrypted copy and enter the original passphrase. Older files still accept their original passwords.
 5. Save the restored file separately and check its contents before removing any original. Keep a backup. There is no password reset.
 
@@ -23,7 +23,9 @@ A wrong password or damaged file prevents recovery. Check the password and try a
 
 ## Windows setup for Flask
 
-Use Python 3.12 with the dependencies in [requirements.txt](requirements.txt), including `cryptography>=50,<51`. Open PowerShell in the folder containing `app.py`.
+On Windows, extract the complete folder and double-click **Start-CipherGuard.cmd** to create a local environment, install dependencies and start Flask. Stop any older instance first. The first run needs an internet connection and Python on PATH.
+
+For manual setup, use Python 3.12 with the dependencies in [requirements.txt](requirements.txt), including `cryptography>=50,<51`. Open PowerShell in the folder containing `app.py`.
 
 ```powershell
 python -m venv .venv
@@ -32,6 +34,12 @@ python -m venv .venv
 ```
 
 Open [localhost](http://127.0.0.1:5000/) and press Ctrl+C in the terminal to stop the server. Keep the development server on your own computer. Flask may write temporary files to disk. Closing them does not guarantee secure erasure.
+
+## Privacy and local access
+
+Both pages clear the password fields when processing starts and hide visible passwords when the tab is hidden. The page revokes the result link after a ten-minute timer or on reset. Background tabs can delay timers. Downloaded copies remain on your device. These steps cannot guarantee memory erasure.
+
+Flask accepts localhost and 127.0.0.1 hostnames. POSTs require a matching Origin and multipart form. Each process handles at most two simultaneous file operations. These checks do not authenticate users. Keep Flask on loopback and use the browser edition for public sharing.
 
 ## Implementation and limits
 
@@ -48,7 +56,7 @@ Open [localhost](http://127.0.0.1:5000/) and press Ctrl+C in the terminal to sto
 .\.venv\Scripts\python.exe -m unittest -v test_cipherguard test_web
 ```
 
-The 13 Python tests cover file recovery, tampering, wrong passwords, Flask routes, Hindi filenames, unsafe path components and compatibility with older passwords. For a browser check, try encrypting with a repeated character, then use a unique passphrase and compare the restored file with the original.
+The 16 Python tests cover file recovery, tampering, wrong passwords, Flask routes, Hindi filenames, unsafe path components and compatibility with older passwords. For a browser check, try encrypting with a repeated character, then use a unique passphrase and compare the restored file with the original.
 
 ## License
 

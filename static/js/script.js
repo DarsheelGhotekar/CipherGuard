@@ -6,8 +6,15 @@ if (form) {
   const download = document.querySelector('#download'), submit = document.querySelector('#submit');
   const password = document.querySelector('#password'), confirm = document.querySelector('#confirm');
   const toggle = document.querySelector('#toggle');
-  let resultUrl = null;
-  function clearResult() { if (resultUrl) URL.revokeObjectURL(resultUrl); resultUrl = null; download.hidden = true; download.removeAttribute('href'); }
+  let resultUrl = null, expiry;
+  function mask() {
+    password.type = 'password';
+    if (confirm) confirm.type = 'password';
+    toggle.textContent = 'Show';
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mask(); });
+  form.addEventListener('input', () => { clearResult(); show(''); });
+  function clearResult() { clearTimeout(expiry); if (resultUrl) URL.revokeObjectURL(resultUrl); resultUrl = null; download.hidden = true; download.removeAttribute('href'); }
   function show(message, type = '') { status.textContent = message; status.className = type; }
   function selected() { clearResult(); show(''); const f = file.files[0]; info.textContent = f ? `${f.name} · ${(f.size / 1024).toFixed(1)} KiB` : 'No file selected'; }
   file.addEventListener('change', selected);
@@ -20,9 +27,13 @@ if (form) {
     e.preventDefault(); clearResult();
     if (!file.files[0] || !file.files[0].size) { show('Select a non-empty file.', 'error'); return; }
     if (confirm && password.value !== confirm.value) { show('Passwords do not match.', 'error'); return; }
-    const data = new FormData(form); const controls = [...form.querySelectorAll('input,button')]; controls.forEach(c => c.disabled = true); show('Processing securely…');
+    const data = new FormData(form);
+    mask();
+    password.value = '';
+    if (confirm) confirm.value = '';
+    const controls = [...form.querySelectorAll('input,button')]; controls.forEach(c => c.disabled = true); show('Processing securely…');
     try {
-      const response = await fetch(location.pathname, {method:'POST', body:data});
+      const response = await fetch(location.pathname, {method:'POST', body:data, redirect:'error', mode:'same-origin'});
       if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(error.error || 'Request failed.'); }
       const disposition = response.headers.get('Content-Disposition') || '';
       // Flask sends a Unicode filename* alongside a plain ASCII fallback.
@@ -30,9 +41,10 @@ if (form) {
       const match = /filename="([^"]+)"|filename=([^;]+)/i.exec(disposition);
       download.download = utf8 ? decodeURIComponent(utf8[1]) : match ? (match[1] || match[2]).trim() : 'cipherguard-result';
       resultUrl = URL.createObjectURL(await response.blob()); download.href = resultUrl; download.hidden = false;
-      show('Success. Your file is ready to download.', 'success'); password.value = ''; if (confirm) confirm.value = '';
+      show('Ready to download. This link expires in 10 minutes.', 'success');
+      expiry = setTimeout(() => { form.reset(); show('Link expired. Select your file again.'); }, 600000);
     } catch (error) { show(error.message, 'error'); }
     finally { controls.forEach(c => c.disabled = false); }
   });
-  window.addEventListener('pagehide', clearResult);
+  window.addEventListener('pagehide', () => form.reset());
 }

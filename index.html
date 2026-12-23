@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1RPdeXwduiIdVgixFiZgyIlRADKXQ+1ejS5VrVksBb4='; style-src 'sha256-gG4l0QbArFT8l/IGeHP1vEIHO3s03aXmYxBwnwdI7Sc='; img-src 'self'; worker-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LfnAcdS4h7Bh2GNxnte2FVGQLK8qq57K9sQz1qZtPC8='; style-src 'sha256-gG4l0QbArFT8l/IGeHP1vEIHO3s03aXmYxBwnwdI7Sc='; img-src 'self'; worker-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="64x64" href="./cipherguard-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./cipherguard-180.png">
@@ -111,7 +111,7 @@ pre{overflow:auto;max-height:24rem;background:#080f20;color:#ceddf6;padding:16px
 <div class="strength"><meter id="meter" min="0" low="2" high="3" optimum="4" max="4" value="0" aria-label="Estimated password strength"></meter><span id="rating" aria-live="polite">Strength estimate</span></div>
 <label for="confirm">Confirm password</label>
 <input id="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="off">
-<p class="hint">Use at least 12 characters. Try several unrelated words. Keep a backup and remember your password. There is no reset.</p>
+<p class="hint">Use at least 12 characters and a rating of Fair or higher. Try several unrelated words. Keep a backup and remember your password. There is no reset.</p>
 </div>
 <div class="actions">
 <button type="submit" id="submit">Encrypt file</button>
@@ -337,6 +337,10 @@ form.onsubmit = e => {
   clearResult();
   const task = version;
   if (encrypting && [...pass.value].length < 12) return message('Use at least 12 characters.','error');
+  if (encrypting) {
+    strength(); // Recheck autofilled passwords even without an input event.
+    if (el('meter').value < 2) return message('Choose a stronger password. Try several unrelated words.','error');
+  }
   if (encrypting && repeat.value !== pass.value) return message('Passwords do not match.','error');
   function finish(error) {
     stopWorker();

@@ -1,13 +1,32 @@
 """Local Flask application. No accounts, persistent uploads or download IDs."""
+import re
 import tempfile
 from flask import Flask, render_template, request, send_file, jsonify
-from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 from encryption import encrypt_file, LIMIT
 from decryption import decrypt_file
 
 app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=LIMIT + 2 * 1024 * 1024)
+
+
+def download_name(name):
+    """Preserve Unicode in attachment names. Never use these names as disk paths."""
+    leaf = name.replace('\\', '/').rsplit('/', 1)[-1]
+    leaf = re.sub(r'[:*?"<>|\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]', '_', leaf).strip(' .')
+    stem = leaf.partition('.')[0].rstrip()
+    if re.fullmatch(r'CON|PRN|AUX|NUL|(?:COM|LPT)[0-9¹²³]', stem, re.I):
+        leaf = '_' + leaf
+    return leaf or 'file'
+
+
+def weak_password(value):
+    """Match the browser meter's Weak category for new encryption only."""
+    return (len(value) < 12 or len(set(value)) < 6
+            or value.lower().startswith(('password', 'qwerty', '123456', 'letmein',
+                                         'cipherguard', 'abc123', 'admin', 'welcome'))
+            or bool(re.fullmatch(r'(.{1,12})\1+', value, re.I)))
+
 
 @app.after_request
 def security_headers(response):
@@ -46,16 +65,18 @@ def process():
         return jsonify(error='Enter a valid password.'), 400
     if encrypting and (len(password) < 12 or password != request.form.get('confirm')):
         return jsonify(error='Use at least 12 characters and matching passwords.'), 400
+    if encrypting and weak_password(password):
+        return jsonify(error='Choose a stronger password. Try several unrelated words.'), 400
     if not encrypting and not upload.filename.lower().endswith('.enc'):
         return jsonify(error='Select a .enc file.'), 400
     output = tempfile.TemporaryFile()
     try:
         if encrypting:
-            name = secure_filename(upload.filename) or 'file'
+            name = download_name(upload.filename)
             encrypt_file(upload.stream, output, password, name)
             name += '.enc'
         else:
-            name = secure_filename(decrypt_file(upload.stream, output, password)) or 'decrypted-file'
+            name = download_name(decrypt_file(upload.stream, output, password))
         response = send_file(output, as_attachment=True, download_name=name,
                              mimetype='application/octet-stream', conditional=False)
         # Werkzeug's file wrapper closes the temporary stream after transmission.

@@ -1,55 +1,55 @@
-# CipherGuard — Secure File Encryption & Decryption
+# CipherGuard
 
-A local college cybersecurity web application using Flask, HTML, CSS, JavaScript and real AES-256-GCM. It processes one explicitly selected file at a time and never modifies the original.
+Encrypt a file with a passphrase and recover its contents with the same passphrase. Both editions use the CG01 file format, so you can encrypt in one edition and decrypt in the other.
 
-## Windows setup (Python 3.11 or newer)
+[Open the browser edition](https://cipherguard.navymotor64.chatgpt.site/)
 
-Extract the ZIP, open the CipherGuard folder in VS Code, and open a Command Prompt terminal in that folder. Run:
+## Choose an edition
 
-```bat
-py -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe app.py
+| Edition | Where files go | How to start |
+| --- | --- | --- |
+| Browser | A Web Worker processes the file on your device. The app does not upload the file or password. | Open the link above or serve the root `index.html` over HTTPS or localhost. |
+| Python and Flask | The browser sends your file and password to the local Python process on your computer. | Follow the Windows steps below. |
+
+## Protect and recover a file
+
+1. Select **Encrypt File** and choose or drop one non-empty file up to 100 MiB.
+2. Enter a unique passphrase twice. Use at least 12 characters. The browser requires a rating of Fair or higher. The meter is an estimate. Both editions reject weak patterns such as `aaaaaaaaaaaa` for new files.
+3. Download the encrypted copy. For example, `मेरी फ़ाइल.txt` becomes `मेरी फ़ाइल.txt.enc`. The outer filename and approximate size remain visible.
+4. Select **Decrypt File**, choose the encrypted copy and enter the original passphrase. Older files still accept their original passwords.
+5. Save the restored file separately and check its contents before removing any original. Keep a backup. There is no password reset.
+
+A wrong password or damaged file prevents recovery. Check the password and try an unchanged copy. Other applications may use different formats for files ending in `.enc`.
+
+## Windows setup for Flask
+
+Use Python 3.12 with the dependencies in [requirements.txt](requirements.txt), including `cryptography>=50,<51`. Open PowerShell in the folder containing `app.py`.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser. Stop the server with Ctrl+C. No activation or PowerShell execution-policy change is necessary.
+Open [localhost](http://127.0.0.1:5000/) and press Ctrl+C in the terminal to stop the server. Keep the development server on your own computer. Flask may write temporary files to disk. Closing them does not guarantee secure erasure.
 
-## Usage
+## Implementation and limits
 
-Choose Encrypt File, select a non-empty file (up to 100 MiB), enter and confirm a unique password of at least 12 characters, and click Encrypt file. Download the .enc result. To recover it, choose Decrypt File, upload the .enc file and enter the same password. Download the restored file. Keep backups. A lost password cannot be recovered by this application.
+- The root [index.html](index.html) includes the Web Crypto implementation, background worker and password meter. Its progress bar shows bytes read, then switches to an activity indicator during cryptographic operations. Large files require available browser memory.
+- The browser page uses a hash-based Content Security Policy. Recalculate the corresponding SHA-256 hash in the policy after editing the inline script or style. Use the browser Network panel to check for uploads during processing.
+- [app.py](app.py) serves the separate Flask interface from `templates/` and `static/`. It preserves Unicode download names while removing path components and unsafe characters. Names discarded by earlier versions cannot be reconstructed.
+- [encryption.py](encryption.py) and [decryption.py](decryption.py) process file data in 1 MiB chunks. Each encryption uses a fresh 16-byte salt and 12-byte IV. PBKDF2-HMAC-SHA256 derives a 256-bit key in 600,000 iterations.
+- CG01 stores a 32-byte authenticated header (magic, salt and IV), AES-256-GCM ciphertext and a 16-byte tag. The encrypted payload contains a two-byte big-endian filename length, UTF-8 filename and file contents. The app checks the tag before offering a download.
+- CipherGuard has not been independently audited. Use an audited tool for highly sensitive information.
 
-## Structure
+## Tests
 
-- app.py: Flask routes, upload validation, response security headers, temporary downloads.
-- encryption.py: format constants, PBKDF2 and streaming AES-GCM encryption.
-- decryption.py: authenticated decryption and metadata validation.
-- templates/: dashboard, forms, shared layout and security information.
-- static/: responsive styling and interactive upload/download behavior.
-- uploads/: reserved, intentionally unused.
-- test_cipherguard.py and test_web.py: automated tests.
-
-## How it works
-
-AES is a symmetric block cipher. AES-256 uses a 32-byte key. GCM combines counter-mode encryption with authentication, producing a 16-byte tag. The tag detects changes to ciphertext and authenticated header data. It does not establish the identity of a person who knows the password.
-
-Encryption generates a random 16-byte salt and 12-byte nonce using the operating system random generator. PBKDF2-HMAC-SHA256 runs 600,000 iterations to derive a 32-byte key from the password and salt. The salt prevents identical passwords from automatically producing identical keys; the nonce must not be reused with the same key. Neither needs to be secret. The filename and file contents are encrypted, and the header is authenticated as additional data. Files are processed in 1 MiB chunks.
-
-Format CG01 (binary, big endian): 4-byte magic | 16-byte salt | 12-byte nonce | ciphertext | 16-byte tag. The encrypted plaintext begins with a 2-byte filename length, followed by UTF-8 filename bytes and original file bytes. The format version fixes the KDF parameters. This is a custom format, not compatible with arbitrary .enc files.
-
-Decryption reads the header and tag, derives the same key, and processes ciphertext into a private temporary stream. It verifies the GCM tag before copying any plaintext into the download stream. Incorrect passwords or tampering cause verification failure. The original file bytes are preserved exactly; filenames are sanitized for safe downloads and may change (especially Unicode names).
-
-## Testing
-
-```bat
-.venv\Scripts\python.exe -m unittest -v test_cipherguard test_web
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v test_cipherguard test_web
 ```
 
-Manual browser tests: encrypt a real PDF, decrypt it, and compare SHA-256 hashes using `certutil -hashfile "original.pdf" SHA256` and `certutil -hashfile "restored.pdf" SHA256`. The hashes must match. Try a wrong password, a truncated or modified copy of an encrypted file, a PNG/JPG, a ZIP, and a zero-byte file. The first two invalid cases and the empty file must show errors. Test drag-and-drop, show/hide, reset and downloads. Browser download collision handling prevents server-side overwrites; choose a different destination if your browser asks to replace a file.
+The 13 Python tests cover file recovery, tampering, wrong passwords, Flask routes, Hindi filenames, unsafe path components and compatibility with older passwords. For a browser check, try encrypting with a repeated character, then use a unique passphrase and compare the restored file with the original.
 
-## Security and limitations
+## License
 
-This is a localhost-only educational application, not an audited production service. No persistent upload directory, database, password logging or hardcoded production keys. Downloads are returned only to the initiating request, without public file IDs. Temporary streams close after processing or response transmission. The OS and Flask may spool data to disk; closing files is not secure erasure. Passwords exist transiently in memory and travel over local HTTP. Do not expose the development server to a network; production would require HTTPS, authentication, CSRF protection, rate limiting and deployment hardening. The browser buffers the result as a Blob, so memory use can grow with file size. The 100 MiB cap limits resource consumption. Use strong unique passwords and keep backups. The application does not scan files for malware.
-
-## Build verification
-
-Core tests were executed in the build environment. Flask was not installed there and package installation was blocked by network restrictions, so the included web tests and browser workflow must be run after local installation. No claim of full end-to-end verification is made.
+[MIT License](LICENSE) · Copyright (c) 2026 Darsheel Ghotekar

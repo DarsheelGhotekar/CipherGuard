@@ -25,8 +25,10 @@ if (form) {
       const response = await fetch(location.pathname, {method:'POST', body:data});
       if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(error.error || 'Request failed.'); }
       const disposition = response.headers.get('Content-Disposition') || '';
+      // Flask sends a Unicode filename* alongside a plain ASCII fallback.
+      const utf8 = /(?:^|;)\s*filename\*=UTF-8''([^;]+)/i.exec(disposition);
       const match = /filename="([^"]+)"|filename=([^;]+)/i.exec(disposition);
-      download.download = match ? (match[1] || match[2]).trim() : 'cipherguard-result';
+      download.download = utf8 ? decodeURIComponent(utf8[1]) : match ? (match[1] || match[2]).trim() : 'cipherguard-result';
       resultUrl = URL.createObjectURL(await response.blob()); download.href = resultUrl; download.hidden = false;
       show('Success. Your file is ready to download.', 'success'); password.value = ''; if (confirm) confirm.value = '';
     } catch (error) { show(error.message, 'error'); }

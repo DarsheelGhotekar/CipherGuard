@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h4PNAD7l0D2vizm/Z2cUTUK6tH5GenW7gtgyIovFB08='; style-src 'sha256-EEY/DxseJJkZmv7p9K/VgGsXgMdV1FQIb9IUZ8nwbV4='; img-src 'self'; worker-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8A0RF7EmIe9Wwa1c/ZY4+u+1q7e6SIrovAuVMqGI3kI='; style-src 'sha256-B34FiqMO5ZlTS9JxDklnxBxYFi501Af4Pxeo70B7QXY='; img-src 'self'; worker-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="64x64" href="./cipherguard-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./cipherguard-180.png">
@@ -39,6 +39,16 @@ pre{overflow:auto;max-height:24rem;background:#080f20;color:#ceddf6;padding:16px
 .formwrap .drop{margin:0;padding:14px}
 .formwrap .actions{margin:16px 0 6px}
 #bar{margin-top:20px}
+.guide-title,.faq h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em;margin:32px 0 16px}
+.faq{margin:42px 0 24px}
+.faq details{padding:16px 0;border-bottom:0}
+.faq details:last-child{border-bottom:1px solid #35425e}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;color:#e9efff}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;color:var(--blue)}
+.faq details[open] summary::after{content:"−"}
+.faq p{max-width:75ch;margin:6px 28px 6px 0}
+.faq a{color:var(--blue);text-decoration:underline}
 </style>
 </head><body>
 <header>
@@ -70,22 +80,34 @@ pre{overflow:auto;max-height:24rem;background:#080f20;color:#ceddf6;padding:16px
 <a class="button secondary" href="#decrypt">Decrypt a file →</a>
 </div>
 </section>
+<h2 class="guide-title">How to use CipherGuard</h2>
 <section class="grid">
 <article class="card">
 <span class="eyebrow">01 / SELECT</span>
 <h2>Choose a file</h2>
-<p>PDF, images, archives, documents and more. Up to 100 MiB.</p>
+<p>Select Encrypt File and choose a photo, document or other file up to 100 MiB.</p>
 </article>
 <article class="card">
 <span class="eyebrow">02 / PROTECT</span>
 <h2>Set a password</h2>
-<p>PBKDF2 derives a unique key with a random salt.</p>
+<p>Enter a unique passphrase twice. Use at least 12 characters and aim for a rating of Fair or higher.</p>
 </article>
 <article class="card">
 <span class="eyebrow">03 / DOWNLOAD</span>
 <h2>Save your result</h2>
-<p>Download an encrypted file or recover the original with its password.</p>
+<p>Click Encrypt file, then download the .enc copy. Keep the original until you’ve checked that you can decrypt it.</p>
 </article>
+</section>
+<section class="faq" aria-labelledby="faq-title">
+<h2 id="faq-title">Frequently asked questions</h2>
+<details><summary>How do I decrypt a file?</summary>
+<p>Open <a href="#decrypt">Decrypt File</a>, choose your CipherGuard .enc file and enter the original password. Click Decrypt file, then download the restored copy.</p></details>
+<details><summary>What if I lose my password?</summary>
+<p>CipherGuard can’t reset your password or unlock the file without it. Check your password manager or look for a backup of the original.</p></details>
+<details><summary>Where are my files saved?</summary>
+<p>Files stay in your browser while you work. Click Download to save the result to your Downloads folder or a location you choose. The download link expires after 10 minutes. Saved copies stay on your device.</p></details>
+<details><summary>What does .enc mean?</summary>
+<p>It means the file is encrypted. CipherGuard opens files in its CG01 format. Files ending in .enc from other apps may use a different format.</p></details>
 </section>
 </div>
 <div id="operation" hidden>
@@ -152,11 +174,13 @@ pre{overflow:auto;max-height:24rem;background:#080f20;color:#ceddf6;padding:16px
 <p>Encryption and decryption run in a Web Worker on your device. This page has no file upload endpoint. Its Content Security Policy blocks network connections from the app. The separate Flask version sends files to your local Python server.</p>
 <div class="grid">
 <article class="card">
-<h2>Key generation</h2>
+<h2>PBKDF2</h2>
+<p>PBKDF2 turns your password into a key and slows down password guessing.</p>
 <p>PBKDF2 uses HMAC-SHA-256, 600,000 iterations and a random 16-byte salt to derive a 256-bit key.</p>
 </article>
 <article class="card">
-<h2>Integrity checks</h2>
+<h2>AES-256-GCM</h2>
+<p>AES-256-GCM locks your file and checks for changes before unlocking it.</p>
 <p>AES-GCM uses a fresh 12-byte IV (nonce) and a 16-byte tag. Decryption must pass verification before a download appears.</p>
 </article>
 <article class="card">
@@ -271,7 +295,7 @@ function strength() {
   el('rating').textContent=['Strength estimate','Weak','Fair','Good','Strong'][score];
 }
 pass.addEventListener('input',strength);
-document.querySelector('details').addEventListener('toggle',e=>{
+document.querySelector('#security details').addEventListener('toggle',e=>{
   el('sourceCode').textContent=e.target.open ? document.querySelector('script').textContent : '';
 });
 function message(text,kind='') {
@@ -353,7 +377,7 @@ form.onsubmit = e => {
   if (encrypting && [...pass.value].length < 12) return message('Use at least 12 characters.','error');
   if (encrypting) {
     strength(); // Recheck autofilled passwords even without an input event.
-    if (el('meter').value < 2) return message('Choose a stronger password. Try several unrelated words.','error');
+    if (el('meter').value < 2) return message('Weak password. Use at least 12 characters and reach Fair or higher. Try several unrelated words.','error');
   }
   if (encrypting && repeat.value !== pass.value) return message('Passwords do not match.','error');
   function finish(error) {

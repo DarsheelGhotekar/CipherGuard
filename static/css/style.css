@@ -5,3 +5,9 @@ footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:w
 .brand{display:inline-flex;align-items:center;white-space:nowrap}
 input[type="checkbox"]{width:auto;vertical-align:middle;margin-right:8px}
 .brand img{display:block;margin-right:9px}
+
+body.dragging::after{content:"Drop one file anywhere";position:fixed;inset:14px;z-index:10;display:grid;place-items:center;border:2px dashed #78caff;border-radius:18px;background:#0b1429ec;color:#e9efff;font:bold clamp(18px,4vw,32px) system-ui;pointer-events:none}
+#file-info{overflow-wrap:anywhere}
+#file-info.chosen{color:#9bdaff;font-weight:600}
+#bar{display:block;width:100%;height:12px;accent-color:#65baff;margin:18px 0 8px}
+#bar[hidden]{display:none}

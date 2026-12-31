@@ -13,7 +13,7 @@ Encrypt a file with a passphrase and recover its contents with the same passphra
 
 ## Protect and recover a file
 
-1. Select **Encrypt File** and choose or drop one non-empty file up to 100 MiB.
+1. Drop one file anywhere on Home to see its name and size. A .enc file opens Decrypt File. Other files open Encrypt File. You can also choose a mode and browse for a file. Original files must be non-empty and at most 100 MiB.
 2. Enter a unique passphrase twice. Use at least 12 characters. The browser requires a rating of Fair or higher. The meter is an estimate. Both editions reject weak patterns such as `aaaaaaaaaaaa` for new files.
 3. Download the encrypted copy. For example, `मेरी फ़ाइल.txt` becomes `मेरी फ़ाइल.txt.enc`. Select **Hide the original name** before encryption to save as `protected.enc` instead. The original name is inside the encrypted payload. Approximate size remains visible.
 4. Select **Decrypt File**, choose the encrypted copy and enter the original passphrase. Older files still accept their original passwords.
@@ -43,7 +43,7 @@ Flask accepts localhost and 127.0.0.1 hostnames. POSTs require a matching Origin
 
 ## Implementation and limits
 
-- The root [index.html](index.html) includes the Web Crypto implementation, background worker and password meter. Its progress bar shows bytes read, then switches to an activity indicator during cryptographic operations. Large files require available browser memory.
+- The root [index.html](index.html) includes the Web Crypto implementation, background worker and password meter. Its progress bar shows bytes read, then switches to an activity indicator during cryptographic operations. Flask shows transfer progress and activity while Python processes the file. Large files require available browser memory.
 - The browser page uses a hash-based Content Security Policy. Recalculate the corresponding SHA-256 hash in the policy after editing the inline script or style. Use the browser Network panel to check for uploads during processing.
 - [app.py](app.py) serves the separate Flask interface from `templates/` and `static/`. It preserves Unicode download names while removing path components and unsafe characters. Names discarded by earlier versions cannot be reconstructed.
 - [encryption.py](encryption.py) and [decryption.py](decryption.py) process file data in 1 MiB chunks. Each encryption uses a fresh 16-byte salt and 12-byte IV. PBKDF2-HMAC-SHA256 derives a 256-bit key in 600,000 iterations.
